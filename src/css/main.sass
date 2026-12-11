@@ -1,4 +1,6 @@
-@import _colors
+@use "sass:color"
+@use "sass:meta"
+@use "colors" as *
 
 html
 	width: 100%
@@ -40,8 +42,8 @@ footer.page-footer
 		color: $header-footer-link-color
 
 .linkMirrors
-	color:999
-	font-size:75%
+	color: #999
+	font-size: 75%
 
 .linkMirrors a
 	color:#999
@@ -323,7 +325,7 @@ footer.page-footer
 	.timeline-icon
 		@each $name, $color in $icon-colors
 			&.#{$name}
-				background-color: darken($color, 20%)
+				background-color: color.adjust($color, $lightness: -20%)
 
 	/* Arrows */
 	.no-js .timeline-entry .timeline-description::after
@@ -364,3 +366,6 @@ footer.page-footer
 
 	.timeline-description
 		width: 90%
+
+// Tag filter, entry tags, source documents and the document viewer
+@include meta.load-css("features")

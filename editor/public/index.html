@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Timeline editor</title>
+    <link rel="stylesheet" href="/fa/css/all.min.css" />
+    <link rel="stylesheet" href="/editor.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1><i class="fas fa-timeline"></i> Timeline editor</h1>
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab active" data-view="entries" role="tab">
+          <i class="fas fa-list"></i> Entries <span class="badge" id="entry-count"></span>
+        </button>
+        <button type="button" class="tab" data-view="tags" role="tab">
+          <i class="fas fa-tags"></i> Tags <span class="badge" id="tag-count"></span>
+        </button>
+        <button type="button" class="tab" data-view="settings" role="tab">
+          <i class="fas fa-gear"></i> Page settings
+        </button>
+      </nav>
+      <div class="topbar-right">
+        <span class="save-status" id="save-status"></span>
+        <label class="autosave" title="Save automatically a moment after every change">
+          <input type="checkbox" id="autosave" checked /> Auto-save
+        </label>
+        <button type="button" class="btn primary" id="save-btn" title="Save (Ctrl+S)">
+          <i class="fas fa-floppy-disk"></i> Save
+        </button>
+        <a class="btn" id="preview-link" target="_blank" hidden
+          ><i class="fas fa-arrow-up-right-from-square"></i> View site</a
+        >
+      </div>
+    </header>
+
+    <main>
+      <!-- ============================== ENTRIES ============================== -->
+      <section class="view" id="view-entries">
+        <aside class="entry-sidebar">
+          <div class="sidebar-actions">
+            <button type="button" class="btn primary block" id="new-entry">
+              <i class="fas fa-plus"></i> New entry
+            </button>
+            <input type="search" id="entry-search" placeholder="Search entries…" />
+          </div>
+          <p class="sidebar-hint">
+            Add entries in any order — they're sorted by date automatically.
+          </p>
+          <ul class="entry-list" id="entry-list"></ul>
+        </aside>
+        <div class="entry-form-wrap" id="entry-form-wrap">
+          <div class="empty-state" id="empty-state">
+            <i class="fas fa-timeline"></i>
+            <p>Select an entry on the left, or create a new one.</p>
+          </div>
+          <form class="entry-form" id="entry-form" hidden autocomplete="off"></form>
+        </div>
+      </section>
+
+      <!-- ============================== TAGS ============================== -->
+      <section class="view" id="view-tags" hidden>
+        <div class="panel">
+          <h2>Tags</h2>
+          <p class="help">
+            Create tags here (or straight from an entry). Readers will click these on the timeline
+            to show or hide entries — they never have to type. Put tags into
+            <strong>groups</strong> to keep a long list easy to scan; groups appear as headings in
+            the filter panel. Renaming a tag updates every entry that uses it; renaming it to an
+            existing tag's name merges the two.
+          </p>
+          <div class="new-tag-row">
+            <input type="text" id="new-tag-name" placeholder="New tag name" />
+            <input
+              type="text"
+              id="new-tag-group"
+              placeholder="Group (optional)"
+              list="group-options"
+            />
+            <button type="button" class="btn primary" id="add-tag">
+              <i class="fas fa-plus"></i> Add tag
+            </button>
+          </div>
+          <datalist id="group-options"></datalist>
+          <div id="tag-groups"></div>
+        </div>
+      </section>
+
+      <!-- ============================== SETTINGS ============================== -->
+      <section class="view" id="view-settings" hidden>
+        <form class="panel" id="settings-form" autocomplete="off">
+          <h2>Page settings</h2>
+          <label class="field">
+            <span>Page title <em>(browser tab)</em></span>
+            <input type="text" name="pageTitle" />
+          </label>
+          <label class="field">
+            <span>Description <em>(for search engines)</em></span>
+            <input type="text" name="pageDescription" />
+          </label>
+          <label class="field">
+            <span>Author</span>
+            <input type="text" name="pageAuthor" />
+          </label>
+          <label class="field">
+            <span>Header <em>(HTML allowed)</em></span>
+            <textarea name="header" rows="3"></textarea>
+          </label>
+          <label class="field">
+            <span>Footer <em>(HTML allowed)</em></span>
+            <textarea name="footer" rows="3"></textarea>
+          </label>
+          <label class="field">
+            <span>Entry order</span>
+            <select name="sortDirection">
+              <option value="asc">Oldest first</option>
+              <option value="desc">Newest first</option>
+            </select>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="showMirrorLinks" />
+            Show Wayback Machine / archive.is mirror links next to each link
+          </label>
+        </form>
+      </section>
+    </main>
+
+    <!-- ============================== ICON PICKER ============================== -->
+    <div class="modal" id="icon-modal" hidden>
+      <div
+        class="modal-box icon-box"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="icon-modal-title"
+      >
+        <div class="modal-head">
+          <h2 id="icon-modal-title">Choose an icon</h2>
+          <button type="button" class="icon-btn" data-close title="Close">
+            <i class="fas fa-xmark"></i>
+          </button>
+        </div>
+        <div class="icon-search-row">
+          <input
+            type="search"
+            id="icon-search"
+            placeholder="Search icons — try “law”, “money”, “ship”, “vote”…"
+          />
+          <div class="seg" id="icon-style">
+            <button type="button" data-style="all" class="active">All</button>
+            <button type="button" data-style="solid">Solid</button>
+            <button type="button" data-style="regular">Outline</button>
+            <button type="button" data-style="brands">Brands</button>
+          </div>
+        </div>
+        <div class="icon-body">
+          <ul class="icon-cats" id="icon-cats"></ul>
+          <div class="icon-results">
+            <div class="icon-recent" id="icon-recent"></div>
+            <div class="icon-grid" id="icon-grid"></div>
+            <p class="icon-more" id="icon-more"></p>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" id="icon-none">
+            <i class="fas fa-ban"></i> No icon
+          </button>
+          <span class="help">Icons from Font Awesome Free.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================== FILE PICKER ============================== -->
+    <div class="modal" id="files-modal" hidden>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="files-modal-title">
+        <div class="modal-head">
+          <h2 id="files-modal-title">Previously uploaded files</h2>
+          <button type="button" class="icon-btn" data-close title="Close">
+            <i class="fas fa-xmark"></i>
+          </button>
+        </div>
+        <ul class="file-list" id="file-list"></ul>
+      </div>
+    </div>
+
+    <!-- ============================== ENTRY PICKER (cite another entry) ============================== -->
+    <div class="modal" id="entries-modal" hidden>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="entries-modal-title">
+        <div class="modal-head">
+          <h2 id="entries-modal-title">Cite another entry</h2>
+          <button type="button" class="icon-btn" data-close title="Close">
+            <i class="fas fa-xmark"></i>
+          </button>
+        </div>
+        <p class="help pad">
+          Readers will see a preview of it in a popup, with a “Jump to entry” button underneath.
+        </p>
+        <div class="entry-pick-search">
+          <input type="search" id="entry-pick-q" placeholder="Search by title, text or tag…" />
+        </div>
+        <ul class="entry-pick-list" id="entry-pick-list"></ul>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="/shared/entries.js"></script>
+    <script src="/editor.js"></script>
+  </body>
+</html>

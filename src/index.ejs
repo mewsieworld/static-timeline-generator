@@ -1,48 +1,79 @@
 <!DOCTYPE html>
 <html lang="en" class="no-js">
   <head>
-    <%- include('/head', {head: content.head}) %>
+    <%- include('/head', {head: site.head}) %>
   </head>
   <body>
-    <% if (content.header) { %>
+    <% if (site.header) { %>
     <header class="page-header">
-      <% if (!utilities.isWrappedInParagraphTags(content.header)) { %>
-      <p>
-        <% } %> <%- content.header %> <% if (!utilities.isWrappedInParagraphTags(content.header)) {
-        %>
-      </p>
-
-      <p><% } %></p>
+      <% if (!utilities.isWrappedInParagraphTags(site.header)) { %><p><% } %>
+      <%- site.header %>
+      <% if (!utilities.isWrappedInParagraphTags(site.header)) { %></p><% } %>
     </header>
-
     <% } %>
     <section>
+      <% if (site.filters.length) { %>
       <div class="timeline-filter-wrapper">
-        <header class="timeline-filter">
-          <ul>
-            <li>
-              <input type="checkbox" name="filter-shortcut" id="all" checked />
-              <label for="all">All</label>
-            </li>
-            <% content.filters.forEach(function(filter){ %>
-            <li>
-              <input type="checkbox" name="filter" id="<%= filter %>" checked />
-              <label for="<%= filter %>"><%- utilities.sentenceCase(filter) %> </label>
-            </li>
+        <div class="timeline-filter">
+          <div class="filter-bar">
+            <button type="button" class="filter-toggle" aria-expanded="false" aria-controls="filter-panel">
+              <i class="fas fa-filter" aria-hidden="true"></i>
+              Filter by tag
+              <i class="fas fa-chevron-down filter-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="filter-summary" aria-live="polite">
+              <span class="filter-active"></span>
+              <span class="filter-count"></span>
+            </div>
+            <button type="button" class="filter-clear" hidden>
+              <i class="fas fa-xmark" aria-hidden="true"></i> Clear filters
+            </button>
+          </div>
+          <div class="filter-panel" id="filter-panel" hidden>
+            <div class="filter-help">
+              <span><span class="legend-chip include"><i class="fas fa-check"></i></span> Click a tag to <strong>show</strong> entries with it.</span>
+              <span><span class="legend-chip exclude"><i class="fas fa-ban"></i></span> Click the <i class="fas fa-ban"></i> beside a tag to <strong>hide</strong> entries with it.</span>
+              <span class="match-mode" role="group" aria-label="How to combine shown tags">
+                Entries must have
+                <button type="button" class="match-btn active" data-mode="any" aria-pressed="true">any</button>
+                <button type="button" class="match-btn" data-mode="all" aria-pressed="false">all</button>
+                of the shown tags
+              </span>
+            </div>
+            <% site.tagGroups.forEach(function(group){ %>
+            <div class="tag-group">
+              <% if (group.name) { %><h3 class="tag-group-name"><%= group.name %></h3><% } %>
+              <ul class="tag-list">
+                <% group.tags.forEach(function(tag){ %>
+                <li class="tag-chip" data-tag="<%= tag.name %>" data-state="off">
+                  <button type="button" class="tag-include" aria-pressed="false" title="Show entries tagged “<%= tag.name %>”">
+                    <i class="fas fa-check tag-mark" aria-hidden="true"></i>
+                    <span class="tag-name"><%= tag.name %></span>
+                    <span class="tag-count"><%= tag.count %></span>
+                  </button><button type="button" class="tag-exclude" aria-pressed="false" title="Hide entries tagged “<%= tag.name %>”" aria-label="Hide entries tagged <%= tag.name %>">
+                    <i class="fas fa-ban" aria-hidden="true"></i>
+                  </button>
+                </li>
+                <% }); %>
+              </ul>
+            </div>
             <% }); %>
-          </ul>
-        </header>
+          </div>
+        </div>
       </div>
+      <% } %>
+      <p class="no-results" hidden>No entries match these filters.</p>
       <article class="timeline">
-        <% content.entries.forEach(function(entry){ %>
+        <% site.entries.forEach(function(entry){ %>
         <div
           class="timeline-entry"
+          data-entry-id="<%= entry.id %>"
           data-category="<%= entry.categoriesString %>"
           aria-hidden="false"
         >
-          <div class="timeline-icon <%- entry.color || 'grey' %>" title="<%= entry.faicon %>">
+          <div class="timeline-icon <%= entry.colorClass %>"<% if (entry.colorStyle) { %> style="<%= entry.colorStyle %>"<% } %> title="<%= entry.faicon %>">
             <% if (entry.faicon) { %>
-            <i class="fas fa-<%= entry.faicon %>" aria-hidden="true"></i>
+            <i class="<%= entry.faprefix %> fa-<%= entry.faicon %>" aria-hidden="true"></i>
             <% } %>
           </div>
           <div class="timeline-description">
@@ -55,27 +86,73 @@
               <a id="<%= entry.id %>" href="#<%= entry.id %>"><i class="fas fa-link"></i></a><%-
               entry.title %>
             </h2>
-            <% if (entry.image) { %>
+            <% if (entry.image && entry.image.src) { %>
             <div class="captioned-image image-right">
-              <% if (entry.image.link) { %><a href="<%= entry.image.link %>"
-                ><% } %>
-                <img src="<%= entry.image.src %>" alt="<%= entry.image.src %>" />
-                <% if (entry.image.link) { %></a
-              ><% } %> <% if (entry.image.caption) { %>
+              <% if (entry.image.link) { %><a href="<%= entry.image.link %>"><% } %>
+                <img src="<%= entry.image.src %>" alt="<%= entry.image.alt || '' %>" />
+              <% if (entry.image.link) { %></a><% } %>
+              <% if (entry.image.caption) { %>
               <span class="caption"><%- entry.image.caption %></span>
               <% } %>
             </div>
-            <% } %> <% if (!utilities.isWrappedInParagraphTags(entry.body)) { %>
-            <p>
-              <% } %> <%- entry.body %> <% if (!utilities.isWrappedInParagraphTags(entry.body)) { %>
-            </p>
-            <% } %> <% if (entry.links) { %>
+            <% } %>
+            <% if (!utilities.isWrappedInParagraphTags(entry.body)) { %><p><% } %>
+            <%- entry.body %>
+            <% if (!utilities.isWrappedInParagraphTags(entry.body)) { %></p><% } %>
+            <% if (entry.sources && entry.sources.length) { %>
+            <div class="entry-sources">
+              <span class="entry-sources-label">Source documents</span>
+              <ul>
+                <% entry.sources.forEach(function (source, i) { %>
+                <li>
+                  <% if (source.type === 'entry') { %>
+                  <a
+                    class="source-link source-entry"
+                    href="<%= source.src %>"
+                    data-source-type="entry"
+                    data-source-entry="<%= source.entryId %>"
+                    data-source-title="<%= source.title || source.entryTitle %>"
+                    data-source-caption="<%= source.caption || '' %>"
+                    data-source-index="<%= i %>"
+                    title="Preview this entry"
+                  ><i class="fas fa-timeline" aria-hidden="true"></i>
+                    <%= source.title || source.entryTitle %><span class="source-entry-date"><%= source.entryDate %></span></a>
+                  <a class="entry-jump" href="#<%= source.entryId %>" data-jump="<%= source.entryId %>">Jump to entry <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
+                  <% if (source.caption) { %><span class="source-caption"><%= source.caption %></span><% } %>
+                  <% } else if (utilities.sourceType(source) === 'link') { %>
+                  <a
+                    class="source-external"
+                    href="<%= source.src %>"
+                    target="_blank"
+                    rel="noopener"
+                    title="Opens in a new tab"
+                  ><i class="fas fa-globe" aria-hidden="true"></i>
+                    <%= source.title || source.src %><i class="fas fa-arrow-up-right-from-square external-mark" aria-hidden="true"></i><span class="visually-hidden"> (opens in a new tab)</span></a>
+                  <% if (source.caption) { %><span class="source-caption"><%= source.caption %></span><% } %>
+                  <% } else { %>
+                  <a
+                    class="source-link"
+                    href="<%= source.src %>"
+                    target="_blank"
+                    data-source-type="<%= utilities.sourceType(source) %>"
+                    data-source-title="<%= source.title || utilities.fileName(source.src) %>"
+                    data-source-caption="<%= source.caption || '' %>"
+                    data-source-index="<%= i %>"
+                  ><i class="fas <%= utilities.sourceIcon(source) %>" aria-hidden="true"></i>
+                    <%= source.title || utilities.fileName(source.src) %></a>
+                  <% } %>
+                </li>
+                <% }) %>
+              </ul>
+            </div>
+            <% } %>
+            <% if (entry.links && entry.links.length) { %>
             <ul>
               <% entry.links.forEach(function (link) { %>
               <li>
                 <a href="<%= link.href %>" target="_blank"><%- link.linkText %></a><%-
                 link.extraText %>
-                <% if (content.showMirrorLinks) { %>
+                <% if (site.showMirrorLinks) { %>
                   <span class="linkMirrors">
                       (<a href="https://web.archive.org/web/*/<%= link.href %>" target="_blank">Wayback</a>)
                       (<a href="https://archive.is/<%= link.href %>" target="_blank">Archive.is</a>)
@@ -85,19 +162,23 @@
               <% }) %>
             </ul>
             <% } %>
+            <% if (entry.categories.length) { %>
+            <div class="entry-tags">
+              <% entry.categories.forEach(function (tag) { %>
+              <button type="button" class="entry-tag" data-tag="<%= tag %>" title="Show only entries tagged “<%= tag %>”"><%= tag %></button>
+              <% }) %>
+            </div>
+            <% } %>
           </div>
         </div>
         <% }); %>
       </article>
     </section>
-    <% if (content.footer) { %>
+    <% if (site.footer) { %>
     <footer class="page-footer">
-      <% if (!utilities.isWrappedInParagraphTags(content.footer)) { %>
-      <p>
-        <% } %> <%- content.footer %> <% if (!utilities.isWrappedInParagraphTags(content.footer)) {
-        %>
-      </p>
-      <% } %>
+      <% if (!utilities.isWrappedInParagraphTags(site.footer)) { %><p><% } %>
+      <%- site.footer %>
+      <% if (!utilities.isWrappedInParagraphTags(site.footer)) { %></p><% } %>
       <p>
         Built with Molly White's
         <a href="https://github.com/molly/static-timeline-generator" target="_blank"
@@ -106,6 +187,29 @@
       </p>
     </footer>
     <% } %>
+
+    <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+      <div class="viewer-toolbar">
+        <div class="viewer-heading">
+          <span class="viewer-position"></span>
+          <h2 id="viewer-title" class="viewer-title"></h2>
+        </div>
+        <div class="viewer-tools">
+          <span class="viewer-zoom-tools">
+            <button type="button" data-action="zoom-out" title="Zoom out (−)"><i class="fas fa-magnifying-glass-minus"></i></button>
+            <span class="viewer-zoom-level">100%</span>
+            <button type="button" data-action="zoom-in" title="Zoom in (+)"><i class="fas fa-magnifying-glass-plus"></i></button>
+            <button type="button" data-action="zoom-fit" title="Fit to screen (0)"><i class="fas fa-expand"></i></button>
+          </span>
+          <a class="viewer-open" href="#" target="_blank" title="Open in new tab"><i class="fas fa-arrow-up-right-from-square"></i></a>
+          <button type="button" data-action="close" title="Close (Esc)"><i class="fas fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="viewer-stage"></div>
+      <p class="viewer-caption"></p>
+      <button type="button" class="viewer-nav prev" data-action="prev" title="Previous document (←)"><i class="fas fa-chevron-left"></i></button>
+      <button type="button" class="viewer-nav next" data-action="next" title="Next document (→)"><i class="fas fa-chevron-right"></i></button>
+    </div>
 
     <script src="js/classlist-polyfill.js"></script>
     <script src="js/site-js.js"></script>

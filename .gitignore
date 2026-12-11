@@ -1,2 +1,37 @@
+# =============================================================================
+# PRIVATE CONTENT
+# Your own timeline material: the data file, uploaded documents and images, and
+# the built site (which contains all of it). These are kept out of git so your
+# content is never committed by accident. On a fresh copy, missing files are
+# recreated from templates/ the first time you run the editor or a build.
+#
+# >>> REMOVE THIS WHOLE SECTION if you plan on deploying on GitHub <<<
+# (otherwise your content and built site will not be pushed).
+# =============================================================================
+src/_data/timeline.json
+# Your documents and images (the folders themselves stay, via their .gitkeep files).
+src/sources/*
+!src/sources/.gitkeep
+src/img/uploads/*
+!src/img/uploads/.gitkeep
+_site/*
+!_site/.gitkeep
+# ======================== end of PRIVATE CONTENT =============================
+
+# Dependencies (recreate with `npm install`)
 node_modules/
+
+# Editor: automatic backups and in-progress save files
+editor/backups/
+src/_data/*.tmp
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS / editor clutter
 .DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
